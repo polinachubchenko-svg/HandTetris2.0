@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tetris (Hand Control Prototype)</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./landing.css" />
+  </head>
+  <body class="landing-open">
+    <div id="landing" class="landing" role="presentation">
+      <div class="landing__lang" id="landingLangWrap">
+        <button type="button" class="landing__planet" id="landingLangBtn" aria-label="Выбор языка" aria-expanded="false" aria-haspopup="true">
+          <!-- Inline SVG: monochrome language / globe (общепринятый минимализм). -->
+          <svg class="ctrl-icon-svg ctrl-icon-svg--lang" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M2 12h20M12 2a17 17 0 0 1 0 20M12 2a17 17 0 0 0 0 20" />
+          </svg>
+        </button>
+        <div id="landingLangMenu" class="landing-langMenu hidden" role="menu" aria-label="">
+          <button type="button" class="landing-langItem" data-lang="ru" role="menuitem">Русский</button>
+          <button type="button" class="landing-langItem" data-lang="en" role="menuitem">English</button>
+          <button type="button" class="landing-langItem" data-lang="uk" role="menuitem">Українська</button>
+          <button type="button" class="landing-langItem" data-lang="de" role="menuitem">Deutsch</button>
+        </div>
+      </div>
+      <div class="landing__inner">
+        <div class="landing__actions">
+          <button type="button" class="landing__btn landing__btn--primary" id="landingGoGameBtn" data-action="landing-go-game">Перейти к игре</button>
+          <button type="button" class="landing__btn landing__btn--ghost" id="landingAboutOpen">Узнать о игре</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Инфо-блок поверх лендинга -->
+    <div id="landingAbout" class="landing-about hidden" aria-hidden="true" aria-labelledby="landingAboutTitle" role="dialog">
+      <div class="landing-about__panel">
+        <button type="button" class="landing-about__back" id="landingAboutBack">Назад</button>
+
+        <div class="landing-about__scroll">
+        <!-- Уберите атрибут hidden у figure, когда добавите файл landing-about-info.png -->
+        <figure id="landingAboutFigure" class="landing-about__figure" hidden>
+          <img src="./landing-about-info.png" alt="" width="1200" height="630" decoding="async" loading="lazy" />
+        </figure>
+
+        <div class="landing-about__content">
+          <h2 id="landingAboutTitle">О игре</h2>
+
+          <p class="landing-about__lead" id="landingAboutLead">
+            Во время школьной практики мне посчастливилось принять участие в проекте MoveMe.
+          </p>
+
+          <p id="landingAboutP2">
+            Это проект, нацеленный на восстановление людей после травм, инсульта или для тех, кто живёт с ограничениями подвижности.
+          </p>
+
+          <p id="landingAboutP3">
+            Он разрабатывается командой дизайнеров и разработчиков, которые заинтересованы в том, чтобы создать решение, помогающее людям
+            чувствовать прогресс, уверенность и увлечённость во время восстановления.
+          </p>
+
+          <div class="landing-about__divider" aria-hidden="true"></div>
+
+          <p class="landing-about__hint" id="landingAboutHintTry">Попробовать мой возможный формат упражнения:</p>
+
+          <div class="landing-about__cta-inline">
+            <button type="button" class="landing__btn landing__btn--primary" id="landingAboutGoBtn" data-action="landing-go-game">Перейти к игре</button>
+          </div>
+
+          <p class="landing-about__hint" id="landingAboutHintTeam">Познакомиться с командой и проектом:</p>
+
+          <a class="landing-about__linkcard" href="https://moveme.as/teamet" target="_blank" rel="noopener noreferrer">
+            <span class="landing-about__linkcard-label" id="landingAboutLinkLbl">moveme.as · команда проекта</span>
+            <span class="landing-about__linkcard-url">https://moveme.as/teamet</span>
+          </a>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Игровой поток скрыт, пока лендинг не закрыт (логику игры см. в app.js). -->
+    <div id="gameShell" class="hidden">
+    <!-- Intro flow -->
+    <div id="intro" class="gate">
+      <div class="gateCard">
+        <div class="gateTop gateTop--title-only">
+          <div id="introTitle" class="gateTitle">Rules & controls</div>
+        </div>
+        <div class="gateText">
+          <p id="introGoal"><b>Goal</b>: place blocks on the board. Fill complete rows or columns — they clear and you score points.</p>
+          <p id="introHow"><b>How to play</b>:</p>
+          <ul>
+            <li id="introLi1">Move your palm over a piece in the tray — it will “grab”.</li>
+            <li id="introLi2">Move your palm to drag the piece.</li>
+            <li id="introLi3">Clench then release your fist to place (if it fits).</li>
+            <li id="introLi4">No camera: use the mouse. Hold LMB = “fist”.</li>
+          </ul>
+        </div>
+        <button id="nextBtn" class="btn gateBtn">NEXT</button>
+      </div>
+    </div>
+
+    <div id="ready" class="gate hidden" aria-live="polite">
+      <div class="gateCard">
+        <div id="readyTitle" class="gateTitle">Have a great game!</div>
+        <div class="gateText">
+          <p id="readyText">Press <b>PLAY</b> to open the game.</p>
+        </div>
+        <button id="playBtn" class="btn gateBtn">PLAY</button>
+      </div>
+    </div>
+
+    <div id="gameApp" class="app hidden">
+      <header class="topbar">
+        <div class="stats" id="gameStatsRegion" aria-live="polite" aria-atomic="true">
+          <div class="stat"><span id="scoreLabel" class="label">Score</span><span id="score" class="value">0</span></div>
+          <div class="stat"><span id="clenchesLabel" class="label">Clenches</span><span id="clenches" class="value">0</span></div>
+          <div class="stat"><span id="timerLabel" class="label">Time</span><span id="timer" class="value">0:00</span></div>
+        </div>
+        <div id="gameToolbar" class="topbarBtns" role="group">
+          <button id="pauseBtn" type="button" class="topbar-iconBtn topbar-iconBtn--pause" aria-pressed="false" aria-label="Pause">
+            <span class="topbar-iconBtn__pause" aria-hidden="true">
+              <svg class="ctrl-icon-svg ctrl-icon-svg--pause" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.5 7v10M14.5 7v10" />
+              </svg>
+            </span>
+            <span class="topbar-iconBtn__play hidden" aria-hidden="true">
+              <svg class="ctrl-icon-svg ctrl-icon-svg--play" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.25 7.5 16.75 12 9.25 16.5z" />
+              </svg>
+            </span>
+          </button>
+          <button id="homeBtn" type="button" class="topbar-iconBtn" aria-label="Home">
+            <svg class="ctrl-icon-svg ctrl-icon-svg--home" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5 12 3.5 21 10.5" />
+              <path d="M5 12v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8" />
+              <path d="M10 21v-6h4v6" />
+            </svg>
+          </button>
+          <button id="rulesBtn" class="btn">Rules</button>
+          <button id="startBtn" class="btn">Enable camera</button>
+        </div>
+      </header>
+
+      <main class="stage">
+        <div class="playfield">
+          <video
+            id="video"
+            playsinline
+            webkit-playsinline
+            muted
+            autoplay
+            disableremoteplayback
+            disablepictureinpicture
+            controlslist="nodownload noremoteplayback noplaybackrate"
+          ></video>
+          <canvas id="game" width="720" height="920"></canvas>
+          <div id="gameOver" class="overlay hidden" aria-live="polite">
+            <div class="overlayCard">
+              <div id="gameOverTitle" class="overlayTitle">Game Over</div>
+              <div class="overlayRows">
+                <div class="row"><span id="bestScoreLabel" class="k">High score</span><span id="bestScore">0</span></div>
+                <div class="row"><span id="finalScoreLabel" class="k">Score</span><span id="finalScore">0</span></div>
+                <div class="row"><span id="finalClenchesLabel" class="k">Clenches</span><span id="finalClenches">0</span></div>
+                <div class="row"><span id="finalTimeLabel" class="k">Time</span><span id="finalTime">0:00</span></div>
+              </div>
+              <button id="historyBtn" class="btn overlayBtn ghost">History</button>
+              <button id="restartBtn" class="btn overlayBtn">Restart</button>
+            </div>
+          </div>
+
+          <div id="history" class="overlay hidden" aria-live="polite">
+            <div class="overlayCard">
+              <div id="historyTitle" class="overlayTitle">History</div>
+              <div id="historyList" class="historyList" role="list"></div>
+              <button id="historyCloseBtn" class="btn overlayBtn">Close</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    </div>
+
+    <!-- MediaPipe Hands (CDN) -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.min.js"></script>
+
+    <script src="./app.js"></script>
+    <script src="./landing.js"></script>
+  </body>
+</html>

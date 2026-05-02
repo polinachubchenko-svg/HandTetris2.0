@@ -1,0 +1,643 @@
+:root{
+  --bg:#f5f6fa;
+  --panel:#ffffff;
+  --panel2:#fffdf5;
+  --text:#111111;
+  --muted:#4b4b4b;
+  --accent:#facc15;
+  --good:#16a34a;
+  --bad:#dc2626;
+  --border-hairline:rgba(15,23,42,.095);
+  --surface-hud:rgba(252,252,253,.93);
+  --shadow-float:0 8px 28px rgba(15,23,42,.088);
+  --shadow-soft:0 1px 3px rgba(15,23,42,.06);
+  --touch-target-min:44px;
+  --radius-hud-sm:11px;
+  --radius-hud-lg:14px;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%; overflow:hidden}
+body{
+  margin:0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  background: radial-gradient(1200px 800px at 30% 0%, #ffffff 0%, #f8f9fc 50%, #eef1f7 100%);
+  color:var(--text);
+  padding-bottom: env(safe-area-inset-bottom);
+  min-height: 100dvh;
+}
+
+.hidden{display:none !important}
+
+.app{
+  max-width:1180px;
+  margin:0 auto;
+  padding:18px 16px 26px;
+  min-height: 100dvh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(12px,.6rem + 1vw,18px);
+  padding:clamp(12px,.75rem + 1vw,16px);
+  background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,251,245,.93));
+  border:1px solid var(--border-hairline);
+  border-radius:16px;
+  backdrop-filter:saturate(1.06) blur(12px);
+  -webkit-backdrop-filter:saturate(1.06) blur(12px);
+  box-shadow:var(--shadow-float);
+}
+.title .name{font-weight:800;font-size:18px;letter-spacing:.2px}
+.title .hint{margin-top:4px;color:var(--muted);font-size:13px;max-width:640px}
+.stats{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex:1 1 auto;
+  min-width:0;
+}
+.topbarBtns{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex:0 0 auto;
+  margin-left:auto;
+}
+.topbar-iconBtn{
+  appearance:none;
+  border:1px solid rgba(15,23,42,.055);
+  background:rgba(255,255,255,.96);
+  min-width:var(--touch-target-min);
+  min-height:var(--touch-target-min);
+  width:var(--touch-target-min);
+  height:var(--touch-target-min);
+  padding:0;
+  border-radius:var(--radius-hud-sm);
+  cursor:pointer;display:grid;place-items:center;line-height:0;color:#171717;
+  box-shadow:var(--shadow-soft);
+  flex-shrink:0;
+  transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.topbar-iconBtn:hover{
+  border-color:rgba(15,23,42,.11);
+  background:#fff;
+  box-shadow:0 4px 16px rgba(15,23,42,.072);
+}
+.topbar-iconBtn:focus-visible{
+  outline:2px solid rgba(37,99,235,.9);
+  outline-offset:3px;
+  border-color:rgba(37,99,235,.55);
+}
+.topbar-iconBtn:active{transform:translateY(1px);}
+@media (prefers-contrast:more){
+  .topbar-iconBtn:focus-visible{
+    outline-width:3px;
+    outline-offset:2px;
+  }
+}
+.topbar-iconBtn__pause,.topbar-iconBtn__play{
+  display:grid;
+  place-items:center;
+  line-height:0;
+}
+.topbar-iconBtn--pause .ctrl-icon-svg--play{
+  margin-left:1px;
+}
+.ctrl-icon-svg{
+  display:block;
+  width:15px;
+  height:15px;
+  color:#171717;
+  flex-shrink:0;
+}
+.stat{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  padding:8px 10px;
+  border-radius:12px;
+  background:rgba(255,255,255,.96);
+  border:1px solid var(--border-hairline);
+  min-width:84px;
+}
+.stat .label{font-size:12px;color:var(--muted)}
+.stat .value{font-size:18px;font-weight:800}
+.btn{
+  appearance:none;
+  border:0;
+  cursor:pointer;
+  border-radius:12px;
+  font-family:inherit;
+  background:linear-gradient(135deg, #fde047, var(--accent));
+  color:#111111;
+  font-weight:800;
+  padding:.62rem clamp(14px,.4rem + 2vw,18px);
+  min-height:var(--touch-target-min);
+  box-shadow: 0 7px 20px rgba(250,204,21,.26);
+  transition:border-color .2s ease, box-shadow .2s ease, transform .14s ease, filter .2s ease;
+}
+.btn:hover{
+  filter:brightness(1.03);
+}
+.btn:focus-visible{
+  outline:2px solid rgba(37,99,235,.92);
+  outline-offset:3px;
+}
+.btn:active{
+  transform:translateY(1px);
+}
+
+/* Игра: HUD без белой подложки; счётчик и иконки — компактные тёмные капсулы */
+#gameApp .topbar{
+  background:transparent;
+  border:none;
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  position:fixed;
+  left:env(safe-area-inset-left);
+  right:env(safe-area-inset-right);
+  top:env(safe-area-inset-top);
+  z-index:20;
+  padding:12px clamp(12px,3vw,16px);
+  display:flex;
+  flex-direction:row;
+  align-items:stretch;
+  flex-wrap:wrap;
+  justify-content:flex-start;
+  row-gap:12px;
+  column-gap:10px;
+  box-sizing:border-box;
+}
+#gameApp .stat{
+  background:rgba(12,13,22,.58);
+  border:1px solid rgba(255,255,255,.14);
+}
+#gameApp .stat .label{
+  color:rgba(255,255,255,.74);
+}
+#gameApp .stat .value{
+  color:#fafafa;
+}
+#gameApp .topbar-iconBtn{
+  background:rgba(12,13,22,.54);
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:none;
+  color:#f4f4f5;
+  border-radius:var(--radius-hud-sm);
+}
+#gameApp .topbar-iconBtn:hover{
+  background:rgba(24,26,38,.72);
+  border-color:rgba(255,255,255,.15);
+  box-shadow:none;
+}
+#gameApp .topbar-iconBtn:focus-visible{
+  outline:2px solid rgba(253,224,71,.92);
+  outline-offset:3px;
+  border-color:rgba(253,224,71,.65);
+}
+#gameApp .topbar-iconBtn .ctrl-icon-svg{
+  color:currentColor;
+}
+#gameApp .topbarBtns .btn{
+  appearance:none;
+  cursor:pointer;
+  align-self:center;
+  background:linear-gradient(135deg, #fde047, var(--accent));
+  color:#111111;
+  border:none;
+  font-weight:800;
+  padding:10px clamp(14px,3vw,16px);
+  min-height:var(--touch-target-min);
+  border-radius:var(--radius-hud-sm);
+  font-size:clamp(12.5px,.72rem + .6vw,14px);
+  box-shadow:0 3px 10px rgba(250,204,21,.30);
+}
+#gameApp .topbarBtns .btn:hover{
+  filter:brightness(1.04);
+  box-shadow:0 4px 12px rgba(250,204,21,.34);
+}
+#gameApp .topbarBtns .btn:active{transform:translateY(1px)}
+
+.gate{
+  position:fixed;
+  inset:0;
+  z-index:50;
+  min-height:100dvh;
+  height:100dvh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px 16px;
+  background:#ffffff;
+}
+.gateCard{
+  width:min(720px, 100%);
+  border-radius:20px;
+  border:1px solid rgba(0,0,0,.12);
+  background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,255,255,.94));
+  box-shadow: 0 25px 80px rgba(0,0,0,.18);
+  padding:18px 18px 16px;
+}
+.gateTop{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+.gateTop--title-only{
+  justify-content:center;
+  text-align:center;
+}
+.gateTop--title-only .gateTitle{
+  margin-left:auto;
+  margin-right:auto;
+}
+.gateTitle{
+  font-weight:900;
+  font-size:clamp(18px,.95rem + 1.1vw,22px);
+  letter-spacing:.2px;
+  line-height:1.22;
+  margin-bottom:12px;
+  text-wrap:balance;
+}
+.gateText{
+  color:var(--muted);
+  font-size:clamp(14px,.857rem + .35vw,16px);
+  line-height:1.65;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+.gateText p{margin:12px 0 0;text-wrap:pretty}
+.gateText p:first-child{margin-top:0}
+.gateText ul{margin:12px 0 0;padding-left:1.15em}
+.gateText li{margin:10px 0}
+.gateBtn{
+  margin-top:16px;
+  width:100%;
+  padding:14px 14px;
+  border-radius:16px;
+  font-size:16px;
+  box-shadow: 0 12px 32px rgba(250,204,21,.28);
+}
+
+.lang{position:relative; flex:0 0 auto}
+.iconBtn{
+  appearance:none;
+  border:1px solid rgba(148,163,184,.45);
+  background: rgba(241,245,249,.95);
+  cursor:pointer;
+  width:44px;
+  height:44px;
+  border-radius:14px;
+  display:grid;
+  place-items:center;
+  font-size:18px;
+  color: rgba(107,114,128,.95);
+  box-shadow: 0 12px 30px rgba(0,0,0,.08);
+}
+.iconBtn:hover{background: rgba(241,245,249,1)}
+.iconBtn:focus-visible{
+  outline: 3px solid rgba(148,163,184,.55);
+  outline-offset: 3px;
+}
+.iconBtn:active{transform: translateY(1px)}
+.langMenu{
+  position:absolute;
+  right:0;
+  top:52px;
+  width:180px;
+  border-radius:16px;
+  border:1px solid rgba(0,0,0,.12);
+  background: rgba(255,255,255,.98);
+  box-shadow: 0 18px 60px rgba(0,0,0,.16);
+  padding:8px;
+  z-index:60;
+}
+.langItem{
+  width:100%;
+  text-align:left;
+  appearance:none;
+  border:0;
+  background: transparent;
+  cursor:pointer;
+  font-weight:800;
+  padding:10px 10px;
+  border-radius:12px;
+}
+.langItem:hover{background: rgba(0,0,0,.05)}
+
+.stage{
+  margin-top:14px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  align-items:center;
+  justify-content:flex-start;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 40px;
+  padding-bottom: calc(40px + env(safe-area-inset-bottom));
+}
+
+.playfield{
+  position:relative;
+  width:auto;
+  max-width:100%;
+  max-width: calc(100% - 80px);
+  border-radius:18px 18px 28px 28px;
+  border:1px solid rgba(0,0,0,.10);
+  overflow:hidden;
+  background:transparent;
+  transform: scaleX(-1);
+  transform-origin: center;
+  /* Size by viewport height so it never "hits" the bottom. */
+  height: calc(100dvh - 220px);
+  max-height: calc(100dvh - 220px);
+  min-height: 0;
+  aspect-ratio: 720 / 920;
+}
+
+.playfield > video#video{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  filter: saturate(1.05) contrast(1.05) brightness(0.95);
+  pointer-events:none;
+  opacity:0;
+  transition: opacity 180ms ease;
+}
+
+.playfield > canvas#game{
+  position:relative;
+  display:block;
+  width:100%;
+  height:100%;
+  background: transparent;
+}
+
+/* Тёмно-синий фон поля — только после «Играть» на последнем экране ввода (см. app.js). */
+#gameShell.bb-play-visible #gameApp .playfield{
+  background:#060a16;
+}
+
+/* Полноэкранная игра (#060a16 + камера) и тот же HUD/иконки, что на телефоне — на десктопе тоже */
+#gameApp.app{
+  max-width:none;
+  margin:0;
+  padding:0;
+  min-height:100dvh;
+}
+#gameApp .stage{
+  margin:0;
+  padding:0;
+  min-height:100dvh;
+}
+#gameApp .playfield{
+  position:fixed;
+  inset:0;
+  width:100vw;
+  min-width:100vw;
+  max-width:none;
+  height:100vh;
+  height:100dvh;
+  max-height:none;
+  border-radius:0;
+  border:0;
+  aspect-ratio:auto;
+  /* Иначе нижняя часть канваса (лоток) обрезается при большой CSS-высоте окна */
+  overflow:visible;
+}
+#gameApp .playfield > video#video{
+  width:100vw;
+  height:100vh;
+  height:100dvh;
+  object-fit:cover;
+}
+#gameApp .stats{
+  flex:1 1 100%;
+  gap:clamp(8px,.5rem + .5vw,12px);
+  flex-wrap:nowrap;
+  align-items:stretch;
+  justify-content:space-between;
+  min-width:0;
+}
+#gameApp .topbarBtns{
+  flex:1 1 100%;
+  flex-shrink:0;
+  margin-left:0;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:10px;
+  min-width:0;
+  row-gap:10px;
+}
+#gameApp .stat{
+  flex:1 1 0;
+  min-width:0;
+  padding:8px min(10px,2.5vw);
+  border-radius:var(--radius-hud-sm);
+  text-align:center;
+}
+#gameApp .stat .label{
+  display:block;
+  font-size:11px;
+  line-height:1.2;
+  color:rgba(255,255,255,.76);
+  letter-spacing:.02em;
+  text-transform:none;
+  font-weight:600;
+}
+#gameApp .stat .value{
+  font-size:clamp(13px,.7rem + 1.25vw,16px);
+  line-height:1.15;
+  font-weight:800;
+  margin-top:2px;
+  color:#fafafa;
+}
+#gameApp .playfield > canvas#game{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  top:calc(env(safe-area-inset-top) + clamp(154px,42vw,174px) - 120px);
+  width:min(78vw,440px);
+  height:auto;
+  /* Высота буфера канваса на телефоне = 1350 (см. app.js); на десктопе 920 */
+  aspect-ratio:720 / 1350;
+  border-radius:18px;
+}
+
+@media (min-width:561px){
+  #gameApp .playfield > canvas#game{
+    aspect-ratio:720 / 920;
+    /* Вписать весь буфер (включая лоток) по высоте окна: иначе overflow режет низ */
+    max-width:min(92vw,720px);
+    max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - clamp(200px,22vh,280px));
+    width:auto;
+    height:auto;
+    top:calc(env(safe-area-inset-top) + clamp(154px,42vw,174px) - 120px + 100px);
+  }
+}
+
+/* Show video only after camera start (prevents mobile "play" overlay). */
+body.camera-on .playfield > video#video{
+  opacity:1;
+}
+
+canvas#game{background: transparent}
+
+.overlay{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  background: rgba(255, 255, 255, .64);
+  backdrop-filter: blur(10px);
+  z-index:5;
+}
+.overlay.hidden{display:none}
+.overlayCard{
+  width:min(420px, 100%);
+  border-radius:18px;
+  border:1px solid rgba(0,0,0,.12);
+  background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(255,255,255,.93));
+  padding:16px 16px 14px;
+  box-shadow: 0 25px 80px rgba(0,0,0,.22);
+  transform: scaleX(-1); /* un-mirror card inside mirrored playfield */
+}
+.overlayTitle{
+  font-weight:900;
+  font-size:22px;
+  letter-spacing:.2px;
+  margin-bottom:10px;
+}
+.overlayRows{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.overlayRows .row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:10px 10px;
+  border-radius:14px;
+  background: rgba(255,255,255,.95);
+  border:1px solid rgba(0,0,0,.10);
+}
+.overlayRows .k{color:var(--muted);font-weight:700}
+.overlayRows span:last-child{font-weight:900;font-size:18px}
+.overlayBtn{width:100%}
+.overlayCard .overlayBtn + .overlayBtn{margin-top:10px}
+.btn.ghost{
+  background: rgba(255,255,255,.88);
+  border:1px solid rgba(0,0,0,.12);
+  box-shadow: 0 12px 30px rgba(0,0,0,.10);
+}
+.btn.ghost:active{transform: translateY(1px)}
+
+.historyList{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  max-height: 44vh;
+  overflow:auto;
+  padding-right: 2px;
+  margin-bottom: 12px;
+}
+.historyItem{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  padding:10px 10px;
+  border-radius:14px;
+  background: rgba(255,255,255,.95);
+  border:1px solid rgba(0,0,0,.10);
+}
+.historyTop{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.historyWhen{font-weight:900}
+.historyMeta{color:var(--muted); font-weight:800; font-size:12px}
+
+.small{font-size:12px;color:var(--muted);line-height:1.35}
+.small .k{color:var(--text);font-weight:700}
+.small ul{margin:8px 0 0;padding-left:16px}
+.small li{margin:6px 0}
+
+@media (max-width: 980px){
+  .stage{grid-template-columns: 1fr}
+}
+
+@media (max-width: 560px){
+  .app{padding:12px 12px 18px}
+
+  .topbar{
+    flex-direction:column;
+    align-items:stretch;
+    gap:10px;
+  }
+  .stats{
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .stat{min-width: calc(50% - 6px)}
+  .topbarBtns{
+    margin-left:auto;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+    gap:8px;
+  }
+  .topbarBtns .btn{
+    padding:12px 14px;
+    border-radius:14px;
+  }
+
+  .gate{
+    padding:18px 12px;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+  .gateCard{
+    padding:16px 14px 14px;
+    border-radius:18px;
+  }
+  .gateTitle{font-size:20px}
+  .gateText{font-size:15px}
+  .gateText li{margin:10px 0}
+  .gateBtn{
+    padding:16px 14px;
+    border-radius:18px;
+    font-size:16px;
+  }
+
+  .iconBtn{
+    width:42px;
+    height:42px;
+    border-radius:14px;
+  }
+  .langMenu{
+    width: 210px;
+    top: 50px;
+  }
+  .langItem{padding:12px 12px}
+  .stage{margin-top:10px}
+
+  /* Smaller header on phones but still reserve safe area + padding. */
+  .playfield{
+    height: calc(100dvh - 260px);
+    max-height: calc(100dvh - 260px);
+  }
+}
+
+

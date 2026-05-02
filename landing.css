@@ -1,0 +1,516 @@
+/* ---------- Landing — full-screen entry (edit image paths / copy in HTML) ---------- */
+:root {
+  --landing-bg: #ffffff;
+  --landing-text: #101418;
+  --landing-muted: #4b5663;
+  --landing-accent: #facc15;
+  --landing-radius: 16px;
+  --landing-transition: 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Typography (читабельность) */
+  --landing-body-size: clamp(15px, 0.925rem + 0.35vw, 17px);
+  --landing-body-leading: 1.68;
+  --landing-lead-size: clamp(17px, 1.05rem + 0.55vw, 1.185rem);
+  --landing-reading-max: min(62ch, 100%);
+}
+
+/* Фон всей страницы (в т.ч. после «домой»): перекрывает градиент body из style.css и оверскролл. */
+html:has(body.landing-open) {
+  background: #ffffff;
+}
+
+body.landing-open {
+  overflow: hidden;
+  background: #ffffff !important;
+}
+
+.landing {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: #ffffff;
+  opacity: 1;
+  transform: translateZ(0);
+  transition:
+    opacity var(--landing-transition),
+    visibility 0s linear 0s;
+  visibility: visible;
+}
+
+.landing.landing--leave {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--landing-transition),
+    visibility 0s linear var(--landing-transition);
+}
+
+.landing.hidden {
+  display: none !important;
+}
+
+.landing__lang {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 2;
+}
+
+.landing__planet {
+  appearance: none;
+  border: 1px solid rgba(0, 0, 0, 0.065);
+  background: #fff;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  line-height: 0;
+  color: #171717;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  transition:
+    transform 0.14s ease,
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.landing__planet .ctrl-icon-svg {
+  width: 16px;
+  height: 16px;
+}
+
+.landing__planet:hover {
+  border-color: rgba(0, 0, 0, 0.12);
+  background: rgba(250, 250, 252, 1);
+}
+
+.landing__planet:focus-visible {
+  outline: 2px solid rgba(0, 0, 0, 0.35);
+  outline-offset: 2px;
+}
+
+.landing__planet:active {
+  transform: translateY(1px);
+}
+
+.landing-langMenu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: min(210px, 70vw);
+  border-radius: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.14);
+  padding: 8px;
+  z-index: 5;
+}
+
+.landing-langItem {
+  width: 100%;
+  text-align: left;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 800;
+  padding: 10px 10px;
+  border-radius: 12px;
+  font-size: 15px;
+  color: var(--landing-text);
+}
+
+.landing-langItem:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.landing__inner {
+  width: min(340px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.landing__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 11px;
+  width: 100%;
+}
+
+.landing__btn {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 16px;
+  padding: 14px 22px;
+  border-radius: 14px;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.landing__btn:active {
+  transform: translateY(1px);
+}
+
+.landing__btn--primary {
+  background: linear-gradient(135deg, #fde047, var(--landing-accent));
+  color: #111;
+  box-shadow: 0 10px 28px rgba(250, 204, 21, 0.26);
+}
+
+.landing__btn--primary:hover {
+  box-shadow: 0 12px 34px rgba(250, 204, 21, 0.32);
+}
+
+.landing__btn--ghost {
+  background: #fff;
+  color: var(--landing-text);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.landing__btn--ghost:hover {
+  border-color: rgba(0, 0, 0, 0.18);
+}
+
+/* ---------- «Узнать о игре» — панель поверх лендинга ---------- */
+.landing-about {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: max(24px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+    max(44px, calc(24px + env(safe-area-inset-bottom))) max(14px, env(safe-area-inset-left));
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.56);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.32s ease,
+    visibility 0s linear 0.32s;
+}
+
+.landing-about.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.32s ease,
+    visibility 0s linear 0s;
+}
+
+.landing-about.hidden {
+  display: none !important;
+}
+
+.landing-about__panel {
+  --about-panel-cap: min(640px, 82dvh, calc(100dvh - 48px));
+  --about-panel-chrome-top: 54px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(528px, 100%);
+  min-width: 0;
+  max-width: calc(100vw - 28px);
+  margin: auto;
+  flex: 0 0 auto;
+  /* Постоянный прямоугольник по центру экрана; не растёт/не сужается от объёма текста */
+  height: var(--about-panel-cap);
+  max-height: var(--about-panel-cap);
+  background: #fff;
+  border-radius: calc(var(--landing-radius) + 4px);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.76) inset,
+    0 24px 64px rgba(15, 23, 42, 0.1);
+  overflow: hidden;
+  padding: var(--about-panel-chrome-top) clamp(22px, 5vw, 36px) 0;
+  box-sizing: border-box;
+  transform: translateY(14px);
+  opacity: 0;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+.landing-about__scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  scroll-behavior: smooth;
+  padding: 8px clamp(18px, 4.5vw, 32px)
+    max(24px, calc(16px + env(safe-area-inset-bottom)));
+  scrollbar-gutter: stable;
+}
+
+.landing-about.is-open .landing-about__panel {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.landing-about__back {
+  position: absolute;
+  top: 16px;
+  left: clamp(14px, 4vw, 22px);
+  z-index: 2;
+  appearance: none;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: rgba(247, 247, 247, 0.95);
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  margin: 0;
+  color: var(--landing-text);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.landing-about__back:hover {
+  background: #fff;
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+.landing-about__figure {
+  margin: 0 auto 18px;
+  max-width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.landing-about__figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+.landing-about__content {
+  text-align: center;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: var(--landing-reading-max);
+  margin-left: auto;
+  margin-right: auto;
+  font-variant-numeric: oldstyle-nums;
+}
+
+.landing-about__content h2 {
+  margin: 4px 0 0;
+  font-size: clamp(1.4rem, 1.125rem + 1.35vw, 1.625rem);
+  font-weight: 800;
+  line-height: 1.22;
+  letter-spacing: -0.03em;
+  color: var(--landing-text);
+  text-wrap: balance;
+}
+
+.landing-about__lead {
+  margin: clamp(14px, 2.75vw, 18px) 0 0;
+  font-size: var(--landing-lead-size);
+  line-height: 1.62;
+  font-weight: 600;
+  color: rgba(24, 32, 44, 0.92);
+  text-wrap: pretty;
+}
+
+.landing-about__content p {
+  margin: clamp(12px, 2.2vw, 16px) 0 0;
+  font-size: var(--landing-body-size);
+  line-height: var(--landing-body-leading);
+  color: rgba(55, 65, 76, 0.96);
+  text-wrap: pretty;
+}
+
+.landing-about__hint {
+  margin: clamp(22px, 5vw, 28px) 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: rgba(71, 80, 91, 0.85);
+}
+
+.landing-about__divider {
+  height: 1px;
+  margin: clamp(20px, 4.5vw, 28px) 0 0;
+  border: none;
+  background: linear-gradient(90deg, transparent, rgba(17, 17, 17, 0.12), transparent);
+}
+
+.landing-about__content a:not(.landing-about__linkcard) {
+  color: #155dfc;
+  font-weight: 700;
+  word-break: break-all;
+}
+
+.landing-about__content a:not(.landing-about__linkcard):hover {
+  text-decoration: underline;
+}
+
+.landing-about__linkcard {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  margin: 10px auto 14px;
+  max-width: min(290px, 100%);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: rgba(248, 250, 252, 0.95);
+  text-decoration: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.14s ease;
+}
+
+/* После заголовка-блока «познакомиться…» держим зазор, карточка не наезжает на текст */
+.landing-about__content > .landing-about__hint + .landing-about__linkcard {
+  margin-top: 16px;
+}
+
+.landing-about__linkcard:hover {
+  border-color: rgba(17, 17, 17, 0.16);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+}
+
+.landing-about__linkcard:active {
+  transform: translateY(1px);
+}
+
+.landing-about__linkcard-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--landing-text);
+  letter-spacing: 0.01em;
+  text-align: center;
+  min-width: 0;
+}
+
+.landing-about__linkcard-url {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: #1565e9;
+  text-align: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.landing-about__cta-inline {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+@media (max-width: 480px) {
+  .landing-about {
+    padding-top: max(18px, env(safe-area-inset-top));
+    padding-bottom: max(34px, calc(22px + env(safe-area-inset-bottom)));
+    justify-content: center;
+  }
+
+  .landing-about__panel {
+    width: min(100%, calc(100vw - 20px));
+    max-width: calc(100vw - 20px);
+    --about-panel-cap: min(
+      86dvh,
+      calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+    );
+    --about-panel-chrome-top: 50px;
+    padding-top: var(--about-panel-chrome-top);
+  }
+
+  .landing-about__scroll {
+    padding-inline: clamp(14px, 4vw, 22px);
+  }
+
+  .landing-about__content {
+    max-width: 100%;
+  }
+
+  .landing-about__content > .landing-about__hint + .landing-about__linkcard {
+    margin-top: 14px;
+  }
+
+  .landing-about__linkcard {
+    max-width: min(260px, calc(100% - 8px));
+    padding: 8px 11px;
+    gap: 4px;
+    margin-bottom: 18px;
+  }
+
+  .landing-about__linkcard-label {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .landing-about__linkcard-url {
+    font-size: 10.5px;
+    line-height: 1.4;
+  }
+
+  .landing-about__cta-inline {
+    width: 100%;
+    margin-top: 14px;
+  }
+
+  .landing-about__cta-inline .landing__btn {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-about__scroll {
+    scroll-behavior: auto;
+  }
+
+  .landing-about {
+    transition-duration: 0.01ms !important;
+  }
+
+  .landing,
+  .landing-about__panel,
+  .landing__btn {
+    transition-duration: 0.01ms !important;
+  }
+}
